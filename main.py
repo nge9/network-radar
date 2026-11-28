@@ -12,7 +12,7 @@ from core.notifications import Notifications
 from core.scanner import Scanner
 
 
-def main():
+def main(on_window=None):
     if sys.platform != "win32":
         raise SystemExit("Network Radar requires Windows 10 or 11.")
     import pystray
@@ -47,6 +47,8 @@ def main():
     def start_tray():
         notifications.tray = tray
         tray.run_detached()
+        if on_window:
+            on_window(window)
 
     webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = False
     try:

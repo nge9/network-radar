@@ -24,3 +24,6 @@ jobs:
       - run: Get-ChildItem ui/js/*.js, location-sharing/*.js | ForEach-Object { node --check $_; if ($LASTEXITCODE) { exit $LASTEXITCODE } }
       - name: Import Windows runtime dependencies
         run: python -c "import webview, pystray; from winsdk.windows.devices.geolocation import Geolocator"
+      - name: Launch Windows desktop and verify the bridge
+        timeout-minutes: 3
+        run: python tests/windows_smoke.py

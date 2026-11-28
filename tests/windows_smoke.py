@@ -1,0 +1,41 @@
+"""Exercise the locally loaded desktop and its actual WebView2 bridge."""
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import main as desktop  # noqa: E402
+
+failure = []
+
+
+def check(window):
+    try:
+        deadline = time.monotonic() + 45
+        if not window.events.loaded.wait(timeout=35):
+            raise RuntimeError("The desktop window did not load.")
+        while time.monotonic() < deadline:
+            result = window.evaluate_js("""
+                Boolean(window.pywebview && window.pywebview.api.snapshot &&
+                    document.querySelector('#content .metrics') &&
+                    document.querySelector('.leaflet-control-zoom-in') &&
+                    document.querySelectorAll('#navigation button').length === 10)
+            """)
+            if result:
+                return
+            time.sleep(0.3)
+        raise RuntimeError("The dashboard failed to render through the native bridge.")
+    except Exception as exc:
+        failure.append(exc)
+    finally:
+        window.destroy()
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as folder:
+        desktop.DATA = Path(folder)
+        desktop.main(check)
+    if failure:
+        raise failure[0]
+    print("Windows desktop, local assets, and PyWebView bridge rendered successfully.")
