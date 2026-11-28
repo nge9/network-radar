@@ -1,4 +1,5 @@
 """Exercise the locally loaded desktop and its actual WebView2 bridge."""
+import socket
 import sys
 import tempfile
 import time
@@ -6,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import main as desktop  # noqa: E402
+from core.host_security import audit, connections  # noqa: E402
 from core.network import interfaces, neighbors, ping  # noqa: E402
 
 failure = []
@@ -47,6 +49,15 @@ if __name__ == "__main__":
         neighbors(adapters[0])
     if not ping("127.0.0.1", "127.0.0.1")[0]:
         raise RuntimeError("Windows ICMP loopback failed.")
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        port = listener.getsockname()[1]
+        if not any(row["state"] == "LISTEN" and row["local"]["port"] == port for row in connections()["rows"]):
+            raise RuntimeError("Windows did not report the local test listener.")
+    policy = audit(adapters[0] if adapters else None)
+    if not policy["profiles"] and not policy["checks"]:
+        raise RuntimeError("The firewall audit returned neither policy nor an availability status.")
     with tempfile.TemporaryDirectory() as folder:
         desktop.DATA = Path(folder)
         desktop.main(check)
