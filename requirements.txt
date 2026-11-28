@@ -1,0 +1,6 @@
+pywebview==6.2.1
+psutil>=6,<8
+pystray>=0.19,<1
+Pillow>=10,<13
+zeroconf>=0.135,<1
+winsdk>=1.0.0b10,<2; sys_platform == "win32"

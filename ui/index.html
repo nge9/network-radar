@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Network Radar</title>
+<link rel="stylesheet" href="assets/vendor/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/radar.css">
+<link rel="stylesheet" href="css/animations.css">
+<script defer src="assets/vendor/leaflet.js"></script>
+<script defer src="assets/vendor/leaflet.markercluster.js"></script>
+<script defer src="assets/vendor/world.js"></script>
+<script defer src="assets/vendor/chart.umd.js"></script>
+<script defer src="js/devices.js"></script>
+<script defer src="js/radar.js"></script>
+<script defer src="js/map.js"></script>
+<script defer src="js/charts.js"></script>
+<script defer src="js/settings.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+<div class="shell">
+  <header class="titlebar">
+    <div class="pywebview-drag-region"><img src="assets/icons/logo.png" alt=""><span>Network Radar</span></div>
+    <div class="window-buttons"><button data-window="minimize" title="Minimize" aria-label="Minimize">—</button><button data-window="maximize" title="Maximize or restore" aria-label="Maximize or restore">□</button><button data-window="fullscreen" title="Fullscreen" aria-label="Fullscreen">⛶</button><button data-window="close" title="Quit" aria-label="Quit">×</button></div>
+  </header>
+  <aside class="sidebar">
+    <div class="brand"><img src="assets/icons/logo.png" alt=""><div>Network <b>Radar</b><small>NETWORK INTELLIGENCE</small></div></div>
+    <nav id="navigation" aria-label="Application pages"></nav>
+    <div class="side-bottom"><span class="status-dot" id="side-dot"></span><div><strong id="side-mode">Connecting</strong><small id="side-adapter">Windows desktop</small></div></div>
+  </aside>
+  <main>
+    <div class="topline"><div><span class="top-path">WORKSPACE</span><span class="path-divider">/</span><span id="path">Dashboard</span></div><div id="top-state" class="pill"><i></i> Connecting</div></div>
+    <div class="page-heading"><div><h1 id="heading">Dashboard</h1><p id="description">Local network visibility and defensive monitoring.</p></div><div id="actions" class="actions"></div></div>
+    <div id="system-error" class="banner" role="status" hidden></div>
+    <div id="content" tabindex="-1"><div class="panel empty"><span class="spinner"></span> Connecting to the desktop service…</div></div>
+  </main>
+</div>
+<dialog id="detail"><header><div><small>DEVICE DETAILS</small><h2 id="detail-title"></h2></div><button id="detail-close" aria-label="Close device details">×</button></header><div id="detail-body"></div></dialog>
+<button id="resize-grip" title="Drag to resize or use arrow keys" aria-label="Resize window">◢</button>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
