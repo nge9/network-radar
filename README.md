@@ -49,7 +49,7 @@ Enable manual import in **Settings** and paste the record into the identified de
 
 ## History, reports and privacy
 
-SQLite and rotating logs live in `%LOCALAPPDATA%\Network Radar` under the current Windows profile. Data access follows that profile’s filesystem permissions. Scan and event history includes observations, status and configuration changes, alerts, and enabled notification messages. The desktop views show a recent window, while exports include the retained records for the selected network. Windows may suppress toasts based on notification settings or Focus Assist.
+SQLite and rotating logs live in `%LOCALAPPDATA%\Network Radar` under the current Windows profile. Data access follows that profile’s filesystem permissions. Scan and event history includes observations, status and configuration changes, alerts, and enabled notification messages. The connection and alert views show a recent window, while exports include retained records for the selected network. Notification history is searchable and paginated across all retained entries. Windows may suppress toasts based on notification settings or Focus Assist.
 
 **Reports** exports CSV, JSON, and self-contained HTML using the Windows save dialog. Sensitive fields are excluded by default. Uncheck redaction only if you intend to include addresses, names, notes and any current location measurements. A SQLite backup is a full copy of persisted data. Precise location readings are never written to SQLite. Network Radar sends no telemetry. Network access is limited to enabled discovery mechanisms and optional providers documented above.
 

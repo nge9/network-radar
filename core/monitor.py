@@ -95,6 +95,7 @@ class Monitor:
                         self.mode = "stopped"
                         self.wifi = {}
                         self.shared = None
+                        self.share_checked = float("-inf")
                     approved = self.authorized_scope == self.scope and bool(self.scope)
                 if not approved or not scanning or not settings["authorized"] or self.cancel.is_set():
                     self.scanner.shutdown()
@@ -160,4 +161,4 @@ class Monitor:
             self.closed.set()
             self.cancel.set()
             self.wake.set()
-        self.thread.join(timeout=4)
+        self.thread.join(timeout=18)

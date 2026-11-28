@@ -185,8 +185,29 @@ function logPage(alerts=false) {
   const filter=select(alerts?[["all","All alerts"],["active","Active"],["closed","Acknowledged"]]:
     [["history","Connection events"],["notifications","Desktop notifications"]],alerts?"all":"history","Record filter");
   const body=panelBody();
-  let last;
+  let last, page = 0, request = 0, timer;
+  const paging = node("div","form-actions");
+  const previous = button("Previous",()=>{ if (page > 0) { page--; drawNotifications(); } });
+  const next = button("Next",()=>{ page++; drawNotifications(); });
+  const pageLabel = node("span","muted");
+  paging.append(previous,pageLabel,next);
+  async function drawNotifications() {
+    const generation = ++request;
+    try {
+      const result = await window.pywebview.api.notifications(searchBox.value,page*100);
+      if (generation !== request || !body.isConnected || filter.value !== "notifications") return;
+      if (!result.ok) throw new Error(result.error);
+      const rows = result.data.rows;
+      body.replaceChildren(table(["Time","Type","Title","Details"],rows.map((row)=>
+        [stamp(row.ts),row.kind,row.title,row.message])),paging);
+      previous.disabled = page === 0;
+      next.disabled = !result.data.next;
+      pageLabel.textContent = "Page " + (page+1);
+    } catch (error) { toast(error.message,true); }
+  }
   function draw() {
+    if (!alerts && filter.value === "notifications") { drawNotifications(); return; }
+    request++;
     const query=searchBox.value.trim().toLowerCase();
     const source=alerts?app.data.alerts:app.data[filter.value];
     const rows=source.filter((item)=>JSON.stringify(item).toLowerCase().includes(query) &&
@@ -195,15 +216,22 @@ function logPage(alerts=false) {
     if (signature === last) return;
     last=signature;
     if (alerts) body.replaceChildren(alertRows(rows));
-    else if (filter.value==="history") body.replaceChildren(table(["Time","Event","Device","IPv4","Evidence"],
+    else body.replaceChildren(table(["Time","Event","Device","IPv4","Evidence"],
       rows.map((row)=>[stamp(row.ts),row.kind,row.label,row.ip,row.detail])));
-    else body.replaceChildren(table(["Time","Type","Title","Details"],rows.map((row)=>[stamp(row.ts),row.kind,row.title,row.message])));
   }
-  searchBox.oninput=filter.onchange=draw;
+  searchBox.maxLength=160;
+  searchBox.oninput=()=>{
+    clearTimeout(timer);
+    page=0;
+    if (!alerts && filter.value==="notifications") timer=setTimeout(draw,180);
+    else draw();
+  };
+  filter.onchange=()=>{ clearTimeout(timer); page=0; last=null; draw(); };
+  app.cleanups.push(()=>{ clearTimeout(timer); request++; });
   bar.append(searchBox,filter);
   wrap.append(bar,panel(alerts?"Alert timeline":"History records",body));
   draw();
-  app.refreshers.push(draw);
+  app.refreshers.push(()=>{ if (filter.value !== "notifications" || page === 0) draw(); });
   return wrap;
 }
 function reportsPage() {

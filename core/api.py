@@ -49,7 +49,6 @@ class API:
                 "alerts": self._database.series("security_alerts", scope, 500),
                 "history": self._database.series("connection_events", scope, 500),
                 "scans": self._database.series("scan_results", scope, 100),
-                "notifications": self._database.series("notification_history", scope, 500),
             }
 
     @boundary
@@ -104,6 +103,12 @@ class API:
             if not self._monitor.scope or not device.startswith(self._monitor.scope + "|"):
                 raise ValueError("Device belongs to a different network.")
             self._database.update_device(device, fields)
+
+    @boundary
+    def notifications(self, query, offset):
+        if not isinstance(query, str) or len(query) > 160 or type(offset) is not int or not 0 <= offset <= 50_000_000:
+            raise ValueError("Invalid notification history request.")
+        return self._database.notification_page(query.strip(), offset)
 
     @boundary
     def acknowledge(self, alert):

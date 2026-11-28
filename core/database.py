@@ -119,6 +119,16 @@ class Database:
                 for row in db.execute(queries[table], (scope, limit))
             ]
 
+    def notification_page(self, query, offset):
+        with self.open() as db:
+            rows = list(db.execute(
+                "SELECT id, ts, data FROM notification_history "
+                "WHERE instr(lower(data || ' ' || ts), lower(?)) > 0 OR ? = '' "
+                "ORDER BY id DESC LIMIT 101 OFFSET ?", (query, query, offset)
+            ))
+        return {"rows": [{**json.loads(row["data"]), "id": row["id"], "ts": row["ts"]} for row in rows[:100]],
+                "next": len(rows) > 100}
+
     def record_notification(self, kind, title, message):
         with self.open() as db:
             db.execute("INSERT INTO notification_history(ts,data) VALUES (?,?)",

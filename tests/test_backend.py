@@ -83,6 +83,13 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(self.db.series("connection_events", self.scope, 100), [])
         self.assertTrue(Database(backup).devices(self.scope)[0]["trusted"])
 
+    def test_notification_history_can_page_and_search(self):
+        for index in range(105):
+            self.db.record_notification("new", "Device discovered", str(index))
+        self.assertTrue(self.db.notification_page("", 0)["next"])
+        self.assertEqual(len(self.db.notification_page("", 100)["rows"]), 5)
+        self.assertEqual(self.db.notification_page("104", 0)["rows"][0]["message"], "104")
+
     def test_api_rejects_malformed_bridge_requests(self):
         api = API(self.db, None)
         self.assertFalse(api.save_settings({"budget": True})["ok"])

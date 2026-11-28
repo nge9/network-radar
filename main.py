@@ -56,6 +56,7 @@ def main(on_window=None):
     finally:
         tray.stop()
         monitor.close()
+        logging.shutdown()
 
 
 if __name__ == "__main__":
