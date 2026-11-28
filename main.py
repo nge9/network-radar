@@ -12,37 +12,6 @@ from core.notifications import Notifications
 from core.scanner import Scanner
 
 
-UI_HOST = "network-radar.invalid"
-UI_URL = f"https://{UI_HOST}/index.html"
-BOOTSTRAP = """<!doctype html><meta charset="utf-8"><title>Network Radar</title>
-<body style="background:#091016;color:#e5f0f1;font:16px Segoe UI;padding:24px">Starting Network Radar…</body>"""
-
-
-def mount_ui(window):
-    """Map a private WebView2 HTTPS origin to bundled files without a socket."""
-    if not window.events.loaded.wait(25):
-        raise RuntimeError("WebView2 did not initialize.")
-    from Microsoft.Web.WebView2.Core import CoreWebView2HostResourceAccessKind
-    from System import Action
-
-    native = window.native
-
-    def mount():
-        browser = native.webview.CoreWebView2
-        browser.SetVirtualHostNameToFolderMapping(
-            UI_HOST, str(ROOT / "ui"), CoreWebView2HostResourceAccessKind.DenyCors
-        )
-
-        def restrict_navigation(_sender, args):
-            if str(args.Uri) != UI_URL:
-                args.Cancel = True
-
-        browser.NavigationStarting += restrict_navigation
-
-    native.Invoke(Action(mount))
-    window.load_url(UI_URL)
-
-
 def main(on_window=None):
     if sys.platform != "win32":
         raise SystemExit("Network Radar requires Windows 10 or 11.")
@@ -65,7 +34,7 @@ def main(on_window=None):
     api = API(database, monitor)
     icon_path = ROOT / "ui/assets/icons/network-radar.ico"
     window = webview.create_window(
-        "Network Radar", html=BOOTSTRAP, js_api=api, width=1420, height=920,
+        "Network Radar", (ROOT / "ui/index.html").as_uri(), js_api=api, width=1420, height=920,
         min_size=(780, 560), frameless=True, easy_drag=False, background_color="#0a1118",
     )
     api._window = window
@@ -76,14 +45,6 @@ def main(on_window=None):
                        ))
 
     def start_tray():
-        try:
-            mount_ui(window)
-        except Exception:
-            logging.exception("Could not initialize the local desktop interface")
-            window.load_html(BOOTSTRAP.replace(
-                "Starting Network Radar…",
-                "The desktop interface could not start. Check the WebView2 Evergreen Runtime and the Network Radar log.",
-            ))
         notifications.tray = tray
         tray.run_detached()
         if on_window:

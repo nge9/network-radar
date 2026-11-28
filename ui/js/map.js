@@ -89,7 +89,7 @@ function geographicMap(preview = false) {
   requestAnimationFrame(() => {
     if (!view.isConnected) return;
     if (typeof L === "undefined") { view.append(empty("The bundled map library could not load.")); return; }
-    map = L.map(view,{minZoom:1,maxZoom:19,scrollWheelZoom:!preview}).setView([20,0],2);
+    map = L.map(view,{minZoom:1,maxZoom:19,scrollWheelZoom:!preview,zoomAnimation:false,fadeAnimation:false}).setView([20,0],2);
     map.attributionControl.setPrefix(false);
     map.createPane("landPane");
     map.getPane("landPane").style.zIndex = "150";
@@ -97,7 +97,7 @@ function geographicMap(preview = false) {
       style:{color:"#315461",fillColor:"#183843",weight:1,fillOpacity:1}}).addTo(map);
     map.attributionControl.addAttribution("Natural Earth");
     accuracy = L.layerGroup().addTo(map);
-    groups = L.markerClusterGroup({maxClusterRadius:48,showCoverageOnHover:false,
+    groups = L.markerClusterGroup({maxClusterRadius:48,showCoverageOnHover:false,animate:false,
       iconCreateFunction: (cluster) => L.divIcon({className:"map-pin",html:String(cluster.getChildCount()),iconSize:[32,32]})}).addTo(map);
     update(true);
     app.cleanups.push(() => map.remove());

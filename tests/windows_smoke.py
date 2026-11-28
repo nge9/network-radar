@@ -26,11 +26,12 @@ def check(window):
                     map: Boolean(document.querySelector('.leaflet-control-zoom-in')),
                     error: document.querySelector('#system-error')?.textContent,
                     platform: window.pywebview?.platform,
+                    webMessages: typeof window.chrome?.webview?.postMessage,
                     methods: Object.keys(window.pywebview?.api || {}),
                     mapLibrary: typeof L
                 })
             """)
-            if result and '"protocol":"https:"' in result and '"metrics":true' in result and '"map":true' in result and '"nav":10' in result:
+            if result and '"webMessages":"function"' in result and '"metrics":true' in result and '"map":true' in result and '"nav":10' in result:
                 return
             time.sleep(0.3)
         raise RuntimeError(f"The dashboard failed to render through the native bridge: {result}")
@@ -49,9 +50,6 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as folder:
         desktop.DATA = Path(folder)
         desktop.main(check)
-        if failure:
-            log = desktop.DATA / "network-radar.log"
-            print(log.read_text(encoding="utf-8", errors="replace"))
     if failure:
         raise failure[0]
     print("Windows desktop, local assets, and PyWebView bridge rendered successfully.")

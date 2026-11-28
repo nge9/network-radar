@@ -73,7 +73,7 @@ function actionBar() {
     actions.append(button(next[0].toUpperCase()+next.slice(1),()=>perform("control",[next]),"primary"));
   }
 }
-function chrome() {
+function renderWindowStatus() {
   const {mode,adapter,error} = app.data;
   $("side-dot").classList.toggle("running",mode === "running");
   $("side-mode").textContent = mode === "running" ? "Monitoring active" : mode === "paused" ? "Monitoring paused" : "Monitoring stopped";
@@ -251,7 +251,7 @@ function render() {
   const routes={dashboard,radar:()=>panel("Logical device radar",radar()),map:()=>geographicMap(),devices:devicePage,
     topology,alerts:()=>logPage(true),statistics,history:()=>logPage(),reports:reportsPage,settings:settingsPage};
   $("content").replaceChildren(routes[app.page]());
-  chrome();
+  renderWindowStatus();
 }
 async function refresh(force=false) {
   if (!window.pywebview?.api) return;
@@ -265,7 +265,7 @@ async function refresh(force=false) {
     if (!old || force
       || app.page==="settings" && JSON.stringify(old.adapters)!==JSON.stringify(app.data.adapters) && !$("content").contains(document.activeElement)) render();
     else {
-      chrome();
+      renderWindowStatus();
       for (const update of app.refreshers) update();
     }
   } catch(error) {
@@ -310,6 +310,8 @@ function setup() {
   navigate("dashboard");
   document.querySelectorAll("[data-window]").forEach((control)=>control.onclick=()=>perform("window",[control.dataset.window]));
   $("detail-close").onclick=()=>$("detail").close();
+  document.addEventListener("dragover",(event)=>event.preventDefault());
+  document.addEventListener("drop",(event)=>event.preventDefault());
   document.addEventListener("click",(event)=>{
     if (event.target.closest("a[href]")) event.preventDefault();
   });
