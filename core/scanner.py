@@ -2,8 +2,8 @@
 import ipaddress
 import logging
 import re
-from subprocess import TimeoutExpired
 import threading
+from subprocess import TimeoutExpired
 
 from . import network
 from .device_identifier import CATEGORIES, identify
@@ -14,12 +14,17 @@ class Multicast:
         self.lock = threading.Lock()
         self.cache = {}
         self.zeroconf = None
+        self.browser = None
 
     def start(self, ip):
         from zeroconf import IPVersion, ServiceBrowser, Zeroconf
         self.clear()
         self.zeroconf = Zeroconf(interfaces=[ip], ip_version=IPVersion.V4Only)
-        self.browser = ServiceBrowser(self.zeroconf, list(CATEGORIES), self)
+        try:
+            self.browser = ServiceBrowser(self.zeroconf, list(CATEGORIES), listener=self)
+        except Exception:
+            self.clear()
+            raise
 
     def add_service(self, zeroconf, service_type, name):
         info = zeroconf.get_service_info(service_type, name, timeout=800)
@@ -45,8 +50,10 @@ class Multicast:
             }
 
     def clear(self):
-        if self.zeroconf:
+        if self.browser:
             self.browser.cancel()
+            self.browser = None
+        if self.zeroconf:
             self.zeroconf.close()
             self.zeroconf = None
         with self.lock:

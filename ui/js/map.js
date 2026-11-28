@@ -44,10 +44,12 @@ function geographicMap(preview = false) {
       const point = [location.lat,location.lon];
       points.push(point);
       const shared = location.kind === "Shared estimate";
+      const vendor = !shared && rows[0].manufacturer;
+      const vendorBadge = vendor ? vendor.trim().split(/\s+/).slice(0,2).map((word)=>word[0]).join("").toUpperCase() : "";
       const icon = L.divIcon({className:"map-pin " + (shared ? "shared" : "") +
         (rows.every((row)=>row.status === "offline") ? " offline" : ""),
-        html: shared ? String(rows.length) : deviceIcon(rows[0]),iconSize:[30,30],iconAnchor:[15,15]});
-      const marker = L.marker(point,{icon,title:shared ? "Shared public IP estimate" : deviceName(rows[0])});
+        html: node("span","",shared ? String(rows.length) : vendorBadge || deviceIcon(rows[0])),iconSize:[30,30],iconAnchor:[15,15]});
+      const marker = L.marker(point,{icon,title:shared ? "Shared public IP estimate" : deviceName(rows[0]) + (vendor ? " · " + vendor : "")});
       const popup = node("div");
       popup.append(node("h3","",shared ? "Shared public IP estimate" : deviceName(rows[0])),locationFacts(location));
       const members = node("div","scroll-list");

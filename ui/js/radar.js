@@ -61,7 +61,8 @@ function radar(preview = false) {
       marker.style.setProperty("--x", x + "%");
       marker.style.setProperty("--y", y + "%");
       marker.setAttribute("aria-label", deviceName(device));
-      marker.firstChild.textContent = deviceName(device);
+      const signal = device.host ? app.data.wifi.rssi : null;
+      marker.firstChild.textContent = deviceName(device) + (signal == null ? "" : " · AP " + signal + " dBm");
     }
   }
   dial.append(node("div","sweep"),lines,middle);
