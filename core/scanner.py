@@ -2,6 +2,7 @@
 import ipaddress
 import logging
 import re
+from subprocess import TimeoutExpired
 import threading
 
 from . import network
@@ -55,15 +56,23 @@ class Multicast:
 def name_hint(row):
     address = str(ipaddress.IPv4Address(row["ip"]))
     try:
-        response = network.run_windows("ping.exe", "-4", "-a", "-n", "1", "-w", "350", address, timeout=2)
-        match = re.search(r"([\w.-]+)\s+\[" + re.escape(address) + r"\]", response.stdout)
-        if match and match.group(1) != address:
-            return {"hostname": match.group(1), "hostname_source": "Windows name resolution"}
+        reverse = ipaddress.IPv4Address(address).reverse_pointer
+        script = (
+            f"Resolve-DnsName -Name '{reverse}' -Type PTR -DnsOnly -QuickTimeout "
+            "-ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty NameHost"
+        )
+        try:
+            response = network.run_windows("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script, timeout=3)
+            hostname = response.stdout.strip().rstrip(".")
+            if response.returncode == 0 and re.fullmatch(r"[\w.-]{1,253}", hostname):
+                return {"hostname": hostname, "hostname_source": "Reverse DNS"}
+        except TimeoutExpired:
+            logging.debug("Reverse DNS timed out for %s", address)
         response = network.run_windows("nbtstat.exe", "-A", address, timeout=2)
         match = re.search(r"^\s*([\w.-]+)\s+<00>\s+UNIQUE\b", response.stdout, re.M | re.I)
         if match:
             return {"hostname": match.group(1), "hostname_source": "NetBIOS node status"}
-    except (OSError, TimeoutError) as exc:
+    except (OSError, TimeoutExpired) as exc:
         logging.debug("Name resolution unavailable for %s: %s", address, exc)
     except Exception:
         logging.debug("Name resolution unavailable for %s", address, exc_info=True)

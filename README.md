@@ -20,7 +20,7 @@ With that environment activated, the equivalent commands are `pip install -r req
 
 1. Open **Settings**, select an active IPv4 adapter or automatic default-route selection, and confirm you are authorized to administer the network. Save settings.
 2. Click **Start** for continuous monitoring or **Refresh** for a single pass. Approval is session-scoped. If the adapter, subnet or Windows network profile changes, authorize the new selection before resuming.
-3. Discovery begins with the Windows neighbor table. Enable **ICMP** to refresh reachability and progressively visit the subnet. The subnet comes from Windows, and the scan rate and address budget are adjustable. Windows name resolution can use its usual DNS and local mechanisms. A NetBIOS query may run for a recently responding address when the Windows name lookup yields no name.
+3. Discovery begins with the Windows neighbor table. Enable **ICMP** to refresh reachability and progressively visit the subnet. The subnet comes from Windows, and the scan rate and address budget are adjustable. The app attempts reverse DNS for a small number of responsive addresses per scan. A NetBIOS query may run when DNS yields no name.
 4. Enable **mDNS** to browse selected advertised printer, media, workstation, and home-automation service types on the selected interface.
 5. Open **Connected Devices** to inspect a device, edit its name, icon, group and notes, mark it trusted, or add it to the watchlist.
 6. Use **Pause**, **Resume**, or **Stop** in any main view. Minimized windows continue monitoring. The tray opens or quits the app. The title bar moves the window, and the bottom-right grip resizes it.

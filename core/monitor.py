@@ -109,7 +109,7 @@ class Monitor:
                     if self.cancel.is_set():
                         continue
                     messages = self.database.record_scan(scope, adapter, observations, network.counters(adapter))
-                self.notifications.send(settings, messages)
+                    self.notifications.send(settings, messages)
                 if time.monotonic() - self.last_purge >= 3600:
                     self.database.purge(settings["retention"])
                     self.last_purge = time.monotonic()
@@ -124,11 +124,11 @@ class Monitor:
                 with self.lock:
                     changed = self.error != str(exc)
                     self.error = str(exc)
-                if scanning and changed:
-                    try:
-                        self.notifications.send(self.database.settings(), [("error", "Monitoring error", str(exc))])
-                    except Exception:
-                        logging.exception("Could not save monitoring notification")
+                    if scanning and changed and self.authorized_scope and not self.cancel.is_set():
+                        try:
+                            self.notifications.send(self.database.settings(), [("error", "Monitoring error", str(exc))])
+                        except Exception:
+                            logging.exception("Could not save monitoring notification")
                 interval = max(interval, 10)
         self.scanner.shutdown()
 

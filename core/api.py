@@ -216,7 +216,8 @@ class API:
             with self._monitor.lock:
                 scope = self._monitor.scope
                 report = {
-                    "generated": now(), "network": self._monitor.adapter or {},
+                    "generated": now(), "network": {**(self._monitor.adapter or {}),
+                        "wifi": self._monitor.wifi, "public_egress_ip": (self._monitor.shared or {}).get("ip")},
                     "devices": self._database.devices(scope),
                     "alerts": self._database.series("security_alerts", scope, -1),
                     "history": self._database.series("connection_events", scope, -1),

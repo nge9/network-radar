@@ -12,3 +12,7 @@ dialog{padding:0;border:1px solid #34545d;border-radius:9px;background:#111c24;c
 @media(max-width:850px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.shell{grid-template-columns:58px minmax(0,1fr)}.brand>div,.nav-label,.nav-name,.side-bottom>div{display:none}.brand{margin:0 2px 20px}.nav{justify-content:center}.side-bottom{justify-content:center}.grid-two{grid-template-columns:1fr}}
 
 #resize-grip{position:fixed;bottom:0;right:0;z-index:850;padding:0 2px;border:0;background:#0d161d;color:#65818c;cursor:nwse-resize;touch-action:none;font-size:12px}
+
+.leaflet-bar a,.leaflet-bar a.leaflet-disabled{background:#14242d;color:#d9eee9;border-color:#2d4a53}
+.leaflet-bar a:hover,.leaflet-bar a:focus{background:#203740;color:var(--mint)}
+.leaflet-bar a.leaflet-disabled{color:#728891}

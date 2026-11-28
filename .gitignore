@@ -2,3 +2,5 @@ __pycache__/
 *.py[cod]
 .venv/
 .pytest_cache/
+data/oui.csv
+data/Network Radar/

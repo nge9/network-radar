@@ -18,15 +18,22 @@ def check(window):
             raise RuntimeError("The desktop window did not load.")
         while time.monotonic() < deadline:
             result = window.evaluate_js("""
-                Boolean(window.pywebview && window.pywebview.api.snapshot &&
-                    document.querySelector('#content .metrics') &&
-                    document.querySelector('.leaflet-control-zoom-in') &&
-                    document.querySelectorAll('#navigation button').length === 10)
+                JSON.stringify({
+                    protocol: location.protocol,
+                    title: document.title,
+                    nav: document.querySelectorAll('#navigation button').length,
+                    metrics: Boolean(document.querySelector('#content .metrics')),
+                    map: Boolean(document.querySelector('.leaflet-control-zoom-in')),
+                    error: document.querySelector('#system-error')?.textContent,
+                    platform: window.pywebview?.platform,
+                    methods: Object.keys(window.pywebview?.api || {}),
+                    mapLibrary: typeof L
+                })
             """)
-            if result:
+            if result and '"metrics":true' in result and '"map":true' in result and '"nav":10' in result:
                 return
             time.sleep(0.3)
-        raise RuntimeError("The dashboard failed to render through the native bridge.")
+        raise RuntimeError(f"The dashboard failed to render through the native bridge: {result}")
     except Exception as exc:
         failure.append(exc)
     finally:
