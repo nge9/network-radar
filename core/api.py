@@ -6,6 +6,7 @@ from pathlib import Path
 
 from config import DEFAULTS
 from .database import now
+from . import host_security
 from .location_engine import best_for, parse_shared, request_host_position
 from .reports import export, redact
 
@@ -103,6 +104,16 @@ class API:
             if not self._monitor.scope or not device.startswith(self._monitor.scope + "|"):
                 raise ValueError("Device belongs to a different network.")
             self._database.update_device(device, fields)
+
+    @boundary
+    def host_security_audit(self):
+        with self._monitor.lock:
+            adapter = self._monitor.adapter
+        return host_security.audit(adapter)
+
+    @boundary
+    def host_connections(self):
+        return host_security.connections()
 
     @boundary
     def notifications(self, query, offset):

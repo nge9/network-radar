@@ -29,6 +29,12 @@ A Windows ARP cache entry can be stale. Network Radar keeps observed-but-unverif
 
 Traffic counters describe the selected PC adapter only. Physical router ports, other devices’ Wi-Fi measurements, platform or model data, and router-managed blocking require telemetry or router APIs this build does not have. IPv6, raw packet capture, and router-specific management integrations are outside this implementation. Npcap and elevation are unnecessary for the usual collection methods. Network policies may limit Windows queries, name resolution, and multicast.
 
+### Firewall check and host connections
+
+In **Security Alerts**, choose **Run security check** to read effective Windows firewall profiles and flag disabled profiles or explicitly permissive inbound defaults for review. Profile defaults can be overridden by specific rules, and disabled profiles may be inactive. The check leaves Windows firewall settings untouched.
+
+Open **Host Connections** for a snapshot of Windows TCP and UDP sockets, or start a live view that refreshes every five seconds while you are on that page. You can filter by process, address, PID, port, listeners, remote endpoints, or UDP. The view shows the entire Windows host, regardless of which adapter is selected for local discovery. Windows may hide owning process names, UDP often has no reported remote endpoint, and short-lived connections can pass between samples. The app does not capture packets, URLs, DNS query names, credentials, or request contents. Socket snapshots are held in memory and excluded from history and reports.
+
 ### Optional manufacturer lookup
 
 Download the [IEEE public OUI CSV](https://standards-oui.ieee.org/oui/oui.csv) as `data/oui.csv` and restart to look up registered 24-bit prefixes offline. An OUI identifies the registered organization, and device retail branding may differ. Locally administered or unmatched addresses have an unavailable manufacturer. The app never downloads this file automatically.

@@ -31,7 +31,7 @@ def check(window):
                     mapLibrary: typeof L
                 })
             """)
-            if result and '"webMessages":"function"' in result and '"metrics":true' in result and '"map":true' in result and '"nav":10' in result:
+            if result and '"webMessages":"function"' in result and '"metrics":true' in result and '"map":true' in result and '"nav":11' in result:
                 return
             time.sleep(0.3)
         raise RuntimeError(f"The dashboard failed to render through the native bridge: {result}")

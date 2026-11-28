@@ -6,6 +6,7 @@ const pages = {
   devices:["Connected Devices","▦","Inspect observed devices, trust status, and identity evidence."],
   topology:["Network Topology","⌘","Explore observed interfaces and inferred network relationships."],
   alerts:["Security Alerts","◇","Review defensive alerts and the evidence behind each one."],
+  connections:["Host Connections","⇄","Inspect Windows socket endpoints and the owning processes."],
   statistics:["Network Statistics","▥","Monitor host adapter counters and local response latency."],
   history:["Connection History","◷","Search device transitions and desktop notification records."],
   reports:["Reports","▤","Export inventory, scan summaries, and monitoring history."],
@@ -229,6 +230,7 @@ function logPage(alerts=false) {
   filter.onchange=()=>{ clearTimeout(timer); page=0; last=null; draw(); };
   app.cleanups.push(()=>{ clearTimeout(timer); request++; });
   bar.append(searchBox,filter);
+  if (alerts) wrap.append(hostAuditPanel());
   wrap.append(bar,panel(alerts?"Alert timeline":"History records",body));
   draw();
   app.refreshers.push(()=>{ if (filter.value !== "notifications" || page === 0) draw(); });
@@ -249,7 +251,7 @@ function render() {
   app.cleanups=[];
   app.refreshers=[];
   const routes={dashboard,radar:()=>panel("Logical device radar",radar()),map:()=>geographicMap(),devices:devicePage,
-    topology,alerts:()=>logPage(true),statistics,history:()=>logPage(),reports:reportsPage,settings:settingsPage};
+    topology,alerts:()=>logPage(true),connections:hostConnectionsPage,statistics,history:()=>logPage(),reports:reportsPage,settings:settingsPage};
   $("content").replaceChildren(routes[app.page]());
   renderWindowStatus();
 }
