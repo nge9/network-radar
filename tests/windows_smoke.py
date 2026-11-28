@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import main as desktop  # noqa: E402
+from core.network import interfaces, neighbors, ping  # noqa: E402
 
 failure = []
 
@@ -33,6 +34,11 @@ def check(window):
 
 
 if __name__ == "__main__":
+    adapters = interfaces()
+    if adapters:
+        neighbors(adapters[0])
+    if not ping("127.0.0.1", "127.0.0.1")[0]:
+        raise RuntimeError("Windows ICMP loopback failed.")
     with tempfile.TemporaryDirectory() as folder:
         desktop.DATA = Path(folder)
         desktop.main(check)

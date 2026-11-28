@@ -5,7 +5,7 @@ import json
 import sqlite3
 import statistics
 import threading
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from datetime import datetime, timedelta, timezone
 
 from config import DEFAULTS
@@ -157,7 +157,7 @@ class Database:
     def backup(self, destination):
         if destination.resolve() == self.path.resolve():
             raise ValueError("Choose a different destination.")
-        with self.open() as source, sqlite3.connect(destination) as target:
+        with self.open() as source, closing(sqlite3.connect(destination)) as target:
             source.backup(target)
 
     def record_scan(self, scope, adapter, observations, counters):
