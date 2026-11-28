@@ -1,6 +1,6 @@
 # Network Radar
 
-Network Radar is a Python desktop application for Windows 10 and 11. It opens its bundled HTML interface in a native PyWebView window using Microsoft Edge WebView2. The core application loads from local files and runs without an external browser or a web server.
+Network Radar is a Python desktop application for Windows 10 and 11. It opens its bundled HTML interface in a native PyWebView window using Microsoft Edge WebView2. WebView2 maps a private virtual hostname to the bundled local files. The app runs without an external browser or a web server.
 
 ## Install and launch
 
